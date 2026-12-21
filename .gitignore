@@ -10,8 +10,8 @@ deploy/*.local.*
 
 # Local binaries & tooling
 *.exe
-hop
-flashycopy
+/hop
+/flashycopy
 node_modules/
 *.log
 *.7z
