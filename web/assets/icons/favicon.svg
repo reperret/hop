@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="hop-g" x1="12" y1="50" x2="88" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFA933"/>
+      <stop offset="22%" stop-color="#FF8C42"/>
+      <stop offset="40%" stop-color="#FF4D8D"/>
+      <stop offset="60%" stop-color="#8B5CF6"/>
+      <stop offset="80%" stop-color="#22B8E6"/>
+      <stop offset="100%" stop-color="#0FD8B8"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#hop-g)" d="M24.53 13.23 A4.2 4.2 0 0 1 30.47 13.23 L42.11 24.87 A3.3 3.3 0 0 1 39.78 30.5 L37 30.5 L37 35.5 A6 6 0 0 0 43 41.5 L57 41.5 A6 6 0 0 0 63 35.5 L63 21.5 A9.5 9.5 0 0 1 82 21.5 L82 69.5 L84.78 69.5 A3.3 3.3 0 0 1 87.11 75.13 L75.47 86.77 A4.2 4.2 0 0 1 69.53 86.77 L57.89 75.13 A3.3 3.3 0 0 1 60.22 69.5 L63 69.5 L63 64.5 A6 6 0 0 0 57 58.5 L43 58.5 A6 6 0 0 0 37 64.5 L37 78.5 A9.5 9.5 0 0 1 18 78.5 L18 30.5 L15.22 30.5 A3.3 3.3 0 0 1 12.89 24.87 Z"/>
+</svg>

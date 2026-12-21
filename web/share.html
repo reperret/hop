@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<script src="{{.Base}}/assets/theme.js?v={{.V}}"></script>
+<meta name="robots" content="noindex, nofollow">
+<title>{{if eq .State "ok"}}{{if .IsText}}{{if .Name}}{{.Name}}{{else}}Texte partagé{{end}}{{else}}{{.Name}}{{end}}{{else}}{{.Headline}}{{end}} · hop</title>
+<link rel="icon" href="{{.Base}}/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{.Base}}/assets/app.css?v={{.V}}">
+</head>
+<body>
+<svg class="page-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <filter id="ab-blur-lg" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="34"/></filter>
+    <filter id="ab-blur-md" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="22"/></filter>
+    <linearGradient id="ab-g1" x1="15%" y1="0%" x2="88%" y2="100%"><stop offset="0%" stop-color="#7DD3FC"/><stop offset="48%" stop-color="#A5B4FC"/><stop offset="100%" stop-color="#F0ABFC"/></linearGradient>
+    <linearGradient id="ab-g2" x1="25%" y1="0%" x2="95%" y2="95%"><stop offset="0%" stop-color="#FDE68A"/><stop offset="48%" stop-color="#FDBA74"/><stop offset="100%" stop-color="#F9A8D4"/></linearGradient>
+    <linearGradient id="ab-g3" x1="40%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FDBA74"/><stop offset="52%" stop-color="#F472B6"/><stop offset="100%" stop-color="#C4B5FD"/></linearGradient>
+  </defs>
+  <g class="ribbon r1" filter="url(#ab-blur-lg)"><path d="M 420 -120 C 660 120, 840 360, 1140 980 L 1380 980 C 1080 390, 920 120, 740 -120 Z" fill="url(#ab-g1)"/></g>
+  <g class="ribbon r2" filter="url(#ab-blur-md)"><path d="M 640 -120 C 900 110, 1080 370, 1280 980 L 1480 980 C 1270 340, 1110 80, 920 -120 Z" fill="url(#ab-g2)"/></g>
+  <g class="ribbon r3" filter="url(#ab-blur-md)"><path d="M 860 -120 C 1080 120, 1220 390, 1360 980 L 1520 980 C 1380 380, 1260 110, 1080 -120 Z" fill="url(#ab-g3)"/></g>
+</svg>
+<main class="share">
+  <div class="share-brand">
+    <img class="mark" src="{{.Base}}/assets/icons/logo.svg?v={{.V}}" alt="" aria-hidden="true">
+    <span class="wordmark">hop</span>
+    <select class="lang-select" data-lang-select aria-label="Langue" title="Langue">
+      <option value="fr">FR</option>
+      <option value="en">EN</option>
+    </select>
+  </div>
+
+  <section class="share-card">
+  {{if eq .State "ok"}}
+    <div class="share-ic">
+      {{if .IsText}}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>
+      {{else}}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>{{end}}
+    </div>
+    {{if .Note}}<p class="share-note">{{.Note}}</p>{{end}}
+    {{if .IsBatch}}
+      <h1>{{.Name}}</h1>
+      <p class="share-muted">{{.Size}}</p>
+      <ul class="batch-list">
+        {{range .BatchItems}}
+        <li>
+          <span class="batch-name">{{.Name}}</span>
+          <span class="batch-size">{{.HumanSize}}</span>
+          {{if and (eq .Kind "file") (not $.Limited) (not $.Protected)}}
+          <a class="link batch-dl" href="{{$.Base}}/s/{{$.Token}}/dl?item={{.ID}}">Télécharger</a>
+          {{end}}
+        </li>
+        {{end}}
+      </ul>
+      {{if .Once}}<p class="share-once">Ce lien ne fonctionne qu'une fois&nbsp;: enregistrez bien l'archive.</p>{{end}}
+      {{if or .Limited .Protected}}
+        <form class="share-form" method="post" action="{{.Base}}/s/{{.Token}}/dl"{{if .Limited}} data-limited{{end}}>
+          {{template "password" .}}
+          <button class="btn btn-primary" type="submit">Tout télécharger (.zip)</button>
+        </form>
+        {{if .Limited}}<p class="share-muted" id="dl-note" hidden>{{if .Once}}Téléchargement lancé. Ce lien ne servira plus&nbsp;: gardez bien l'archive.{{else}}Téléchargement lancé. Rechargez la page pour en faire un autre.{{end}}</p>{{end}}
+      {{else}}
+        <a class="btn btn-primary" href="{{.Base}}/s/{{.Token}}/dl">Tout télécharger (.zip)</a>
+      {{end}}
+    {{else if .IsText}}
+      <h1>{{if .Name}}{{.Name}}{{else}}Texte partagé{{end}}</h1>
+      {{if .ShowText}}
+        <p class="reveal" id="share-text">{{.Text}}</p>
+        <button class="btn btn-primary" type="button" data-copy="share-text">Copier</button>
+      {{else}}
+        <p class="share-muted">{{if .Protected}}Saisissez le mot de passe reçu pour afficher le texte.{{else}}Le texte s'affiche à la demande et ce lien ne le montrera qu'un nombre limité de fois.{{end}}</p>
+        <form class="share-form" method="post" action="{{.Base}}/s/{{.Token}}/reveal">
+          {{template "password" .}}
+          <button class="btn btn-primary" type="submit">Afficher le texte</button>
+        </form>
+      {{end}}
+    {{else}}
+      <h1>{{.Name}}</h1>
+      <p class="share-muted">{{.Size}}</p>
+      {{if .CanPreview}}
+        <img class="share-preview" id="share-preview" src="{{.Base}}/s/{{.Token}}/preview" alt="{{.Name}}">
+      {{end}}
+      {{if .Once}}<p class="share-once">Ce lien ne fonctionne qu'une fois&nbsp;: enregistrez bien le fichier.</p>{{end}}
+      {{if or .Limited .Protected}}
+        <form class="share-form" method="post" action="{{.Base}}/s/{{.Token}}/dl"{{if .Limited}} data-limited{{end}}>
+          {{template "password" .}}
+          <button class="btn btn-primary" type="submit">Télécharger</button>
+        </form>
+        {{if .Limited}}<p class="share-muted" id="dl-note" hidden>{{if .Once}}Téléchargement lancé. Ce lien ne servira plus&nbsp;: gardez bien le fichier.{{else}}Téléchargement lancé. Rechargez la page pour en faire un autre.{{end}}</p>{{end}}
+      {{else}}
+        <div class="share-pub-actions">
+          <a class="btn btn-primary" href="{{.Base}}/s/{{.Token}}/dl">Télécharger</a>
+          {{if .CanPreview}}<button class="btn btn-ghost" type="button" id="btn-copy-img" data-src="{{.Base}}/s/{{.Token}}/preview">Copier l'image</button>{{end}}
+        </div>
+      {{end}}
+    {{end}}
+    {{if .Error}}<p class="form-error" role="alert">{{.Error}}</p>{{end}}
+    {{if .Notes}}<p class="share-meta">{{range .Notes}}<span>{{.}}</span>{{end}}</p>{{end}}
+  {{else}}
+    <h1>{{.Headline}}</h1>
+    <p class="share-muted">{{.Message}}</p>
+  {{end}}
+  </section>
+
+  <p class="share-foot">Partagé avec hop</p>
+</main>
+<script type="module" src="{{.Base}}/assets/share.js?v={{.V}}"></script>
+</body>
+</html>
+{{define "password"}}{{if .Protected}}<label class="field"><span>Mot de passe</span>
+  <input name="password" type="password" autocomplete="off" required autofocus></label>{{end}}{{end}}

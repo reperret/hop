@@ -1,0 +1,13 @@
+.git
+.github
+data
+.env
+secrets
+backups
+*.local.*
+*.exe
+docs
+tools
+deploy
+*.md
+LICENSE

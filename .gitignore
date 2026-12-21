@@ -1,0 +1,23 @@
+# Runtime data & secrets
+data/
+.env
+secrets/
+backups/
+
+# Local private deployment & notes (never committed)
+*.local.*
+deploy/*.local.*
+
+# Local binaries & tooling
+*.exe
+hop
+flashycopy
+node_modules/
+*.log
+*.7z
+.playwright-mcp/
+
+# Keep vendored frontend assets (pdf.js)
+vendor/
+!web/assets/vendor/
+!web/assets/vendor/**

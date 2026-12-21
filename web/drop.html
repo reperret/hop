@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<script src="{{.Base}}/assets/theme.js?v={{.V}}"></script>
+<meta name="robots" content="noindex, nofollow">
+<title>{{if eq .State "ok"}}{{.Label}}{{else}}{{.Headline}}{{end}} · hop</title>
+<link rel="icon" href="{{.Base}}/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{.Base}}/assets/app.css?v={{.V}}">
+</head>
+<body>
+<svg class="page-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <filter id="ab-blur-lg" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="34"/></filter>
+    <filter id="ab-blur-md" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="22"/></filter>
+    <linearGradient id="ab-g1" x1="15%" y1="0%" x2="88%" y2="100%"><stop offset="0%" stop-color="#7DD3FC"/><stop offset="48%" stop-color="#A5B4FC"/><stop offset="100%" stop-color="#F0ABFC"/></linearGradient>
+    <linearGradient id="ab-g2" x1="25%" y1="0%" x2="95%" y2="95%"><stop offset="0%" stop-color="#FDE68A"/><stop offset="48%" stop-color="#FDBA74"/><stop offset="100%" stop-color="#F9A8D4"/></linearGradient>
+    <linearGradient id="ab-g3" x1="40%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FDBA74"/><stop offset="52%" stop-color="#F472B6"/><stop offset="100%" stop-color="#C4B5FD"/></linearGradient>
+  </defs>
+  <g class="ribbon r1" filter="url(#ab-blur-lg)"><path d="M 420 -120 C 660 120, 840 360, 1140 980 L 1380 980 C 1080 390, 920 120, 740 -120 Z" fill="url(#ab-g1)"/></g>
+  <g class="ribbon r2" filter="url(#ab-blur-md)"><path d="M 640 -120 C 900 110, 1080 370, 1280 980 L 1480 980 C 1270 340, 1110 80, 920 -120 Z" fill="url(#ab-g2)"/></g>
+  <g class="ribbon r3" filter="url(#ab-blur-md)"><path d="M 860 -120 C 1080 120, 1220 390, 1360 980 L 1520 980 C 1380 380, 1260 110, 1080 -120 Z" fill="url(#ab-g3)"/></g>
+</svg>
+<main class="share">
+  <div class="share-brand">
+    <img class="mark" src="{{.Base}}/assets/icons/logo.svg?v={{.V}}" alt="" aria-hidden="true">
+    <span class="wordmark">hop</span>
+    <select class="lang-select" data-lang-select aria-label="Langue" title="Langue">
+      <option value="fr">FR</option>
+      <option value="en">EN</option>
+    </select>
+  </div>
+
+  <section class="share-card drop-card" {{if eq .State "ok"}}data-drop="{{.Token}}" data-base="{{.Base}}" data-left="{{.LeftBytes}}" data-max="{{.MaxBytes}}"{{end}}>
+  {{if eq .State "ok"}}
+    <header class="drop-header">
+      <h1>{{.Label}}</h1>
+    </header>
+
+    <p class="drop-collab-note">Espace collaboratif : toute personne avec ce lien peut voir, télécharger et supprimer les éléments déposés.</p>
+
+    <div class="drop-fields">
+      {{if .Protected}}
+      <div class="float-field">
+        <input id="drop-pass" type="password" autocomplete="off" placeholder=" " required>
+        <label for="drop-pass">Mot de passe</label>
+      </div>
+      {{end}}
+      <div class="float-field">
+        <input id="drop-author" type="text" maxlength="80" placeholder=" ">
+        <label for="drop-author">Votre nom ou pseudo</label>
+      </div>
+      <div class="float-field">
+        <textarea id="drop-note" rows="2" maxlength="240" placeholder=" "></textarea>
+        <label for="drop-note">Commentaire (facultatif)</label>
+      </div>
+    </div>
+
+    <div class="drop-block drop-block-content">
+      <div class="drop-mode-row">
+        <div class="filter-pills drop-mode-pills" role="tablist" aria-label="Type de contenu">
+          <button class="pill active" type="button" role="tab" id="drop-tab-files" aria-selected="true" aria-controls="drop-panel-files" data-drop-tab="files">Fichiers</button>
+          <button class="pill" type="button" role="tab" id="drop-tab-text" aria-selected="false" aria-controls="drop-text-form" data-drop-tab="text">Texte</button>
+        </div>
+      </div>
+
+      <div id="drop-panel-files" role="tabpanel" aria-labelledby="drop-tab-files">
+        <div class="drop-box" id="drop-zone">
+          <svg class="i drop-zone-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5"/><path d="m7 10 5-5 5 5"/><path d="M5 20h14"/></svg>
+          <p class="share-muted">Glissez vos fichiers ici ou sélectionnez-les</p>
+          <button class="btn btn-primary" id="drop-pick" type="button">Choisir des fichiers</button>
+          <input type="file" id="drop-file" multiple hidden>
+        </div>
+      </div>
+
+      <form class="drop-text-form" id="drop-text-form" role="tabpanel" aria-labelledby="drop-tab-text" hidden>
+        <textarea id="drop-text" rows="4" placeholder="Collez ou écrivez le texte à transmettre…" aria-label="Texte à déposer"></textarea>
+        <button class="btn btn-primary" id="drop-send-text" type="submit" disabled>Envoyer le texte</button>
+      </form>
+    </div>
+
+    <div id="drop-uploads" class="drop-uploads"></div>
+    <p class="form-error" id="drop-err" role="alert" hidden></p>
+    <p class="share-sent" id="drop-ok" hidden></p>
+
+    <footer class="drop-quota-foot">
+      <div class="drop-quota-bar" id="drop-quota-bar"><i></i></div>
+      <p class="drop-subtitle"><span id="drop-quota-text">{{.Remaining}} disponibles sur {{.MaxSize}}</span>{{if gt (len .Notes) 1}} · <span>{{index .Notes 0}}</span>{{end}}</p>
+    </footer>
+  {{else}}
+    <h1>{{.Headline}}</h1>
+    <p class="share-muted">{{.Message}}</p>
+  {{end}}
+  </section>
+</main>
+<script type="module" src="{{.Base}}/assets/drop.js?v={{.V}}"></script>
+</body>
+</html>

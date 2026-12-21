@@ -1,0 +1,26 @@
+services:
+  hop:
+    build: .
+    # image: ghcr.io/reperret/hop:latest
+    container_name: hop
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TZ: Europe/Paris
+    ports:
+      # Bind to localhost only: put a TLS reverse proxy in front (see deploy/nginx.conf.example).
+      - "127.0.0.1:3008:3008"
+    volumes:
+      - ./data:/data
+    # Optional Docker secrets for email delivery (mount as uid 10001, mode 400):
+    # secrets:
+    #   - brevo_key
+    #   - smtp_pass
+
+# secrets:
+#   brevo_key:
+#     file: ./secrets/brevo_key
+#   smtp_pass:
+#     file: ./secrets/smtp_pass

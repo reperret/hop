@@ -1,0 +1,61 @@
+# Reference Nginx configuration for hop (container listening on 127.0.0.1:3008).
+# Copy to /etc/nginx/sites-available/hop.conf, replace hop.example.com, obtain a TLS
+# certificate (e.g. `sudo certbot certonly --nginx -d hop.example.com`), then enable.
+# Set HOP_PUBLIC_URL=https://hop.example.com in your .env.
+
+server {
+    server_name hop.example.com;
+
+    # Do not add `add_header` inside location blocks (it would override this one).
+    # hop sets X-Robots-Tag, CSP, nosniff, etc. itself.
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    location / {
+        proxy_pass http://127.0.0.1:3008;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # Files are uploaded in 8 MB chunks: 10 MB avoids Nginx disk buffering.
+        client_max_body_size 10m;
+        proxy_request_buffering off;
+        # Stream downloads and SSE events directly without temp files.
+        proxy_buffering off;
+        # Allow slow uplinks to finish an 8 MB chunk.
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+    }
+
+    # Single-request API file uploads (`PUT /api/files/{name}`): up to HOP_MAX_FILE_MB (4 GB).
+    # Streamed end-to-end without buffering on disk or in memory.
+    location ^~ /api/files/ {
+        proxy_pass http://127.0.0.1:3008;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        client_max_body_size 4200m;
+        proxy_request_buffering off;
+        proxy_buffering off;
+        client_body_timeout 300s;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    listen [::]:443 ssl;
+    listen 443 ssl;
+    ssl_certificate /etc/letsencrypt/live/hop.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/hop.example.com/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name hop.example.com;
+    return 301 https://$host$request_uri;
+}

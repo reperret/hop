@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<script src="assets/theme.js?v=__V__"></script>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Presse-papier partagé entre vos appareils.">
+<title>hop</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/app.css?v=__V__">
+<script type="module" src="assets/app.js?v=__V__"></script>
+</head>
+<body>
+<svg class="page-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <filter id="ab-blur-lg" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="34"/></filter>
+    <filter id="ab-blur-md" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="22"/></filter>
+    <linearGradient id="ab-g1" x1="15%" y1="0%" x2="88%" y2="100%">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="48%" stop-color="#A5B4FC"/>
+      <stop offset="100%" stop-color="#F0ABFC"/>
+    </linearGradient>
+    <linearGradient id="ab-g2" x1="25%" y1="0%" x2="95%" y2="95%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="48%" stop-color="#FDBA74"/>
+      <stop offset="100%" stop-color="#F9A8D4"/>
+    </linearGradient>
+    <linearGradient id="ab-g3" x1="40%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDBA74"/>
+      <stop offset="52%" stop-color="#F472B6"/>
+      <stop offset="100%" stop-color="#C4B5FD"/>
+    </linearGradient>
+  </defs>
+  <g class="ribbon r1" filter="url(#ab-blur-lg)">
+    <path d="M 420 -120 C 660 120, 840 360, 1140 980 L 1380 980 C 1080 390, 920 120, 740 -120 Z" fill="url(#ab-g1)"/>
+  </g>
+  <g class="ribbon r2" filter="url(#ab-blur-md)">
+    <path d="M 640 -120 C 900 110, 1080 370, 1280 980 L 1480 980 C 1270 340, 1110 80, 920 -120 Z" fill="url(#ab-g2)"/>
+  </g>
+  <g class="ribbon r3" filter="url(#ab-blur-md)">
+    <path d="M 860 -120 C 1080 120, 1220 390, 1360 980 L 1520 980 C 1380 380, 1260 110, 1080 -120 Z" fill="url(#ab-g3)"/>
+  </g>
+</svg>
+
+<div id="boot" class="boot" role="status">
+  <span class="hop-loader"><img src="assets/icons/logo.svg?v=__V__" alt="" aria-hidden="true"></span>
+  <span>Chargement…</span>
+</div>
+
+<main id="auth" class="auth" hidden>
+  <select class="lang-select lang-float" data-lang-select aria-label="Langue" title="Langue">
+    <option value="fr">FR</option>
+    <option value="en">EN</option>
+  </select>
+  <div class="auth-card">
+    <div class="auth-brand">
+      <img class="mark mark-lg" src="assets/icons/logo.svg?v=__V__" alt="" aria-hidden="true">
+      <h1 class="wordmark">hop</h1>
+      <p class="tagline">Transferts rapides de fichiers et textes</p>
+    </div>
+
+    <form id="login-form" class="form" novalidate>
+      <label class="field"><span>E-mail ou identifiant</span>
+        <input name="space" placeholder="prenom@exemple.fr" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+      <div class="field"><label for="login-pass">Mot de passe</label>
+        <div class="pass-field"><input id="login-pass" name="password" type="password" placeholder="••••••••••" autocomplete="current-password" required>
+          <button class="pass-toggle" type="button" data-reveal>Afficher</button></div></div>
+      <p class="form-error" role="alert" hidden></p>
+      <button class="btn btn-primary" type="submit">Se connecter</button>
+      <div class="auth-sep"><span>ou</span></div>
+      <button class="btn btn-ghost" id="btn-login-qr" type="button" data-icon="qr"><span>Se connecter avec mon téléphone</span></button>
+      <div class="pair-panel" id="login-qr-panel" hidden>
+        <div class="qr qr-md" id="login-qr"></div>
+        <p class="dialog-meta" id="login-qr-meta"></p>
+        <div class="dialog-actions">
+          <button class="btn btn-ghost" id="btn-login-qr-new" type="button" data-icon="retry" hidden><span>Nouveau code</span></button>
+          <button class="btn btn-ghost" id="btn-login-qr-cancel" type="button">Annuler</button>
+        </div>
+      </div>
+      <p class="form-alt" id="login-alt" hidden>Pas encore de compte&nbsp;? <button type="button" class="link" data-show="signup-form">Créer un compte</button></p>
+    </form>
+
+    <form id="signup-form" class="form form-signup" novalidate hidden>
+      <p class="dialog-text" id="signup-note" hidden></p>
+      <div class="field-row">
+        <label class="field"><span>Prénom</span>
+          <input name="firstName" placeholder="Camille" autocomplete="given-name" required></label>
+        <label class="field"><span>NOM</span>
+          <input name="lastName" placeholder="DURAND" autocomplete="family-name" required></label>
+      </div>
+      <label class="field"><span>Adresse e-mail</span>
+        <input name="email" type="email" placeholder="prenom@exemple.fr" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+      <div class="field"><label for="signup-pass">Mot de passe</label>
+        <div class="pass-field"><input id="signup-pass" name="password" type="password" placeholder="10 caractères minimum" autocomplete="new-password" required>
+          <button class="pass-toggle" type="button" data-reveal>Afficher</button></div></div>
+      <label class="field" id="signup-invite-field"><span>Code d'invitation</span>
+        <input name="invite" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
+      <p class="form-error" role="alert" hidden></p>
+      <button class="btn btn-primary" id="signup-submit" type="submit">Créer mon compte</button>
+      <p class="form-alt" id="signup-alt">Déjà un compte&nbsp;? <button type="button" class="link" data-show="login-form">Se connecter</button></p>
+    </form>
+  </div>
+</main>
+
+<div id="app" class="app" hidden>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img class="mark" src="assets/icons/logo.svg?v=__V__" alt="" aria-hidden="true">
+        <span class="wordmark">hop</span>
+      </div>
+      <nav class="top-actions">
+        <select class="lang-select" data-lang-select aria-label="Langue" title="Langue">
+          <option value="fr">FR</option>
+          <option value="en">EN</option>
+        </select>
+        <button class="icon-btn" id="btn-theme" type="button" title="Thème sombre" aria-label="Thème sombre" aria-pressed="false"></button>
+        <button class="space-btn" id="btn-space" type="button" aria-haspopup="dialog" title="Mon compte, appareils et paramètres"><span class="nav-avatar" id="nav-avatar"></span><span id="space-name"></span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="content">
+    <nav class="main-tabs" role="tablist" aria-label="Vues principales">
+      <button class="main-tab active" type="button" role="tab" id="tab-hop" aria-selected="true" aria-controls="view-hop" data-view="hop">Mon hop</button>
+      <button class="main-tab" type="button" role="tab" id="tab-shares" aria-selected="false" aria-controls="view-shares" data-view="shares">Partages <span class="tab-count" id="tab-shares-count" hidden></span></button>
+      <button class="main-tab" type="button" role="tab" id="tab-drops" aria-selected="false" aria-controls="view-drops" data-view="drops">Les dépôts <span class="tab-count" id="tab-drops-count" hidden></span></button>
+    </nav>
+
+    <div id="view-hop" role="tabpanel" aria-labelledby="tab-hop">
+    <section class="composer">
+      <textarea id="text" rows="1" placeholder="Écrivez ou collez du texte…" aria-label="Texte à partager"></textarea>
+      <div class="composer-bar">
+        <div class="composer-pickers" role="group" aria-label="Ajouter">
+          <button class="btn picker-btn" id="btn-attach" type="button" data-icon="attach" title="Joindre des fichiers" aria-label="Joindre des fichiers"><span>Fichiers</span></button>
+          <button class="btn picker-btn" id="btn-folder" type="button" data-icon="folder" title="Envoyer un dossier entier (zippé automatiquement)" aria-label="Joindre un dossier"><span>Dossier</span></button>
+        </div>
+        <button class="btn btn-ghost btn-touch-only" id="btn-paste" type="button" data-icon="paste" title="Coller le presse-papier"><span>Coller</span></button>
+        <span class="spacer"></span>
+        <div class="composer-opts">
+          <div class="composer-ttl-wrap" title="Durée de conservation">
+            <span class="composer-ttl-ic" data-icon="clock" aria-hidden="true"></span>
+            <select id="ttl" class="composer-ttl" aria-label="Durée de conservation">
+              <option value="1h">1 heure</option>
+              <option value="1d">1 jour</option>
+              <option value="3d">3 jours</option>
+              <option value="7d">7 jours</option>
+              <option value="14d">14 jours</option>
+              <option value="30d">30 jours</option>
+              <option value="90d">90 jours</option>
+              <option value="never">Sans limite</option>
+            </select>
+          </div>
+          <label class="composer-once" id="once-pill" title="Supprimé après 1 téléchargement ou 1 lecture">
+            <input type="checkbox" id="opt-once">
+            <span class="once-full">Usage unique</span>
+            <span class="once-short" aria-hidden="true">1×</span>
+          </label>
+        </div>
+        <button class="btn btn-primary" id="btn-send" type="button" disabled>Envoyer</button>
+      </div>
+      <input type="file" id="file-input" multiple hidden>
+      <input type="file" id="folder-input" webkitdirectory directory multiple hidden>
+    </section>
+
+    <section id="uploads" class="uploads" aria-live="polite"></section>
+    <div id="list-bar" class="list-bar" hidden>
+      <input id="search-input" class="search-input" type="search" placeholder="Rechercher…" aria-label="Rechercher dans les éléments" hidden>
+      <div class="filter-pills" id="filter-pills" hidden>
+        <button class="pill active" type="button" data-filter="all">Tout</button>
+        <button class="pill" type="button" data-filter="file">Fichiers</button>
+        <button class="pill" type="button" data-filter="text">Textes</button>
+      </div>
+      <select id="sort-select" class="sort-select" aria-label="Trier par" hidden>
+        <option value="recent">Récents</option>
+        <option value="name">Nom</option>
+        <option value="size">Taille</option>
+        <option value="expiry">Expiration</option>
+      </select>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost btn-sm" id="btn-select" type="button" hidden>Sélectionner</button>
+    </div>
+    <div id="select-bar" class="select-bar" hidden>
+      <button class="btn btn-ghost btn-sm" id="btn-sel-all" type="button">Tout sélectionner</button>
+      <span id="select-count"></span>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost btn-sm" id="btn-sel-share" type="button" data-icon="package" disabled><span>Créer un lot</span></button>
+      <button class="btn btn-ghost btn-sm" id="btn-sel-zip" type="button" data-icon="download" disabled><span>Zip</span></button>
+      <button class="btn btn-ghost btn-sm danger" id="btn-sel-del" type="button" data-icon="trash" disabled><span>Supprimer</span></button>
+      <button class="icon-btn" id="btn-sel-cancel" type="button" data-icon="close" title="Annuler la sélection" aria-label="Annuler la sélection"></button>
+    </div>
+
+    <section id="pinned-items-wrap" class="item-group" hidden>
+      <button id="btn-pinned-toggle" class="section-head section-toggle" type="button" aria-expanded="true" aria-controls="pinned-items">
+        <svg class="i section-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        <span>Épinglés</span>
+        <span class="badge" id="pinned-items-count"></span>
+      </button>
+      <div id="pinned-items" class="items" aria-live="polite"></div>
+    </section>
+
+    <section id="items" class="items" aria-live="polite"></section>
+
+    <div id="empty" class="empty" hidden>
+      <p class="empty-title">Rien pour l'instant</p>
+      <button class="btn btn-ghost" id="btn-empty-pair" type="button" data-icon="qr"><span>Connecter un téléphone</span></button>
+    </div>
+
+    <footer class="foot">
+      <div class="usage"><div class="usage-bar" id="usage-bar"><i></i></div><span id="usage-text"></span></div>
+      <div class="foot-actions">
+        <button class="btn btn-ghost btn-sm" id="btn-zip" type="button" data-icon="download" hidden><span>Tout télécharger</span></button>
+        <button class="btn btn-ghost btn-sm danger" id="btn-clear" type="button" data-icon="trash" title="Supprime tous les fichiers et textes de l'espace" hidden><span>Vider l'espace</span></button>
+      </div>
+    </footer>
+    </div>
+
+    <section id="view-shares" class="view-shares" role="tabpanel" aria-labelledby="tab-shares" hidden>
+      <div class="drops-head">
+        <h2 class="section-head">Mes partages actifs</h2>
+        <button class="btn btn-primary btn-sm" id="btn-new-batch" type="button" data-icon="package"><span>Nouveau lot</span></button>
+      </div>
+      <div class="filter-pills shares-filters" id="shares-filter">
+        <button class="pill active" type="button" data-share-filter="all">Tout</button>
+        <button class="pill" type="button" data-share-filter="batches">Lots</button>
+        <button class="pill" type="button" data-share-filter="links">Liens simples</button>
+      </div>
+      <div id="shares-list" class="shares-list"></div>
+      <div id="shares-empty" class="empty" hidden>
+        <p class="empty-title">Aucun partage actif</p>
+        <p class="hint">Partagez un fichier ou sélectionnez plusieurs éléments dans « Mon hop » pour créer un lot.</p>
+      </div>
+    </section>
+
+    <section id="view-drops" class="view-drops" role="tabpanel" aria-labelledby="tab-drops" hidden>
+      <div class="drops-head">
+        <h2 class="section-head">Mes boîtes de dépôt</h2>
+        <button class="btn btn-primary btn-sm" id="btn-drop-toggle" type="button" data-icon="inbox"><span>Nouveau dépôt</span></button>
+      </div>
+
+      <div class="composer drop-form-card" id="drop-form" hidden>
+        <div class="share-new">
+          <label class="opt opt-full"><span>Nom de la boîte</span>
+            <input id="drop-label" type="text" placeholder="Ex. Photos, Factures…" maxlength="120"></label>
+          <label class="opt"><span>Validité</span>
+            <select id="drop-ttl">
+              <option value="1d">1 jour</option>
+              <option value="7d" selected>7 jours</option>
+              <option value="30d">30 jours</option>
+              <option value="never">Sans limite</option>
+            </select></label>
+          <label class="opt"><span>Capacité max</span>
+            <select id="drop-max">
+              <option value="50">50 Mo</option>
+              <option value="200" selected>200 Mo</option>
+              <option value="500">500 Mo</option>
+              <option value="1024">1 Go</option>
+            </select></label>
+          <label class="opt opt-full"><span>Mot de passe (facultatif)</span>
+            <input id="drop-pass-in" type="text" autocomplete="off" placeholder="Aucun"></label>
+          <div class="opt opt-full" id="drop-notify-wrap" hidden>
+            <label class="opt-check"><input type="checkbox" id="drop-notify-on"><span>M'avertir par mail à chaque dépôt</span></label>
+            <input id="drop-notify" type="email" autocomplete="email" placeholder="votre@adresse.fr" hidden>
+          </div>
+          <div class="drop-form-actions">
+            <button class="btn btn-ghost" id="btn-drop-cancel" type="button">Annuler</button>
+            <button class="btn btn-primary" id="btn-drop-create" type="button" data-icon="link"><span>Créer la boîte</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer drop-result-card" id="drop-result" hidden>
+        <div class="share-link"><input id="drop-url" readonly aria-label="Lien de dépôt">
+          <button class="btn btn-primary" id="btn-drop-copy" type="button" data-icon="copy"><span>Copier</span></button>
+          <button class="btn btn-ghost btn-square" id="btn-drop-share" type="button" data-icon="share" title="Partager…" aria-label="Partager…" hidden></button>
+        </div>
+        <div class="qr qr-sm" id="drop-qr" hidden></div>
+        <button class="link link-muted" id="btn-drop-qr" type="button">Afficher le QR code</button>
+      </div>
+
+      <ul id="drops" class="items drops-list"></ul>
+      <p class="empty-drops" id="drops-empty" hidden>Aucune boîte de dépôt active.</p>
+
+      <div id="drop-items-wrap" class="item-group" hidden>
+        <h2 class="section-head"><span id="drop-items-title">Éléments reçus</span> <span class="badge" id="drop-items-count"></span></h2>
+        <div id="drop-items" class="drop-groups" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <span id="offline-pill" class="offline-pill" role="status" hidden><span class="offline-dot" aria-hidden="true"></span>Hors ligne</span>
+</div>
+
+<div id="drop" class="drop" hidden><div class="drop-inner">Déposez pour partager</div></div>
+
+<dialog id="dlg-space" class="dialog dialog-account" autofocus tabindex="-1" aria-labelledby="dlg-space-title">
+  <header class="dialog-head">
+    <h2 id="dlg-space-title">Mon compte</h2>
+    <button class="icon-btn" type="button" data-close data-icon="close" aria-label="Fermer"></button>
+  </header>
+
+  <div class="account-layout">
+    <nav class="account-nav" role="tablist" aria-label="Sections du compte">
+      <button class="account-tab active" type="button" role="tab" id="account-tab-account" aria-selected="true" aria-controls="panel-account" data-tab="account" data-icon="user"><span>Compte</span></button>
+      <button class="account-tab" type="button" role="tab" id="account-tab-devices" aria-selected="false" aria-controls="panel-devices" data-tab="devices" data-icon="devices"><span>Appareils</span></button>
+      <button class="account-tab" type="button" role="tab" id="account-tab-invites" aria-selected="false" aria-controls="panel-invites" data-tab="invites" data-icon="userPlus" hidden><span>Invitations</span></button>
+      <button class="account-tab" type="button" role="tab" id="account-tab-api" aria-selected="false" aria-controls="panel-api" data-tab="api" data-icon="key"><span>API</span></button>
+      <button class="account-tab" type="button" role="tab" id="account-tab-admin" aria-selected="false" aria-controls="panel-admin" data-tab="admin" data-icon="shield" hidden><span>Admin</span></button>
+      <button class="account-tab" type="button" role="tab" id="account-tab-about" aria-selected="false" aria-controls="panel-about" data-tab="about" data-icon="info"><span>À propos</span></button>
+      <span class="account-nav-spacer"></span>
+      <button class="account-tab account-logout" id="btn-logout" type="button" data-icon="logout"><span>Déconnexion</span></button>
+    </nav>
+
+    <div class="account-body">
+      <section class="dlg-panel" id="panel-account" role="tabpanel" aria-labelledby="account-tab-account" data-panel="account">
+        <div class="profile-avatar-row">
+          <div class="profile-avatar" id="profile-avatar"></div>
+          <div class="profile-avatar-acts">
+            <strong id="space-title"></strong>
+            <div class="profile-avatar-btns">
+              <button class="btn btn-ghost btn-sm" id="btn-avatar-pick" type="button">Changer la photo</button>
+              <button class="link link-muted danger-link" id="btn-avatar-del" type="button" hidden>Retirer</button>
+              <input type="file" id="avatar-input" accept="image/png,image/jpeg,image/webp" hidden>
+            </div>
+          </div>
+        </div>
+
+        <form id="profile-form" class="share-new" novalidate>
+          <label class="opt"><span>Prénom</span>
+            <input name="firstName" placeholder="Camille" autocomplete="given-name" required></label>
+          <label class="opt"><span>NOM</span>
+            <input name="lastName" placeholder="DURAND" autocomplete="family-name" required></label>
+          <label class="opt opt-full"><span>Adresse e-mail</span>
+            <input name="email" type="email" placeholder="prenom@exemple.fr" autocomplete="email" required></label>
+          <p class="form-error" role="alert" hidden></p>
+          <button class="btn btn-primary" type="submit">Enregistrer le profil</button>
+        </form>
+
+        <div class="dlg-section">
+          <form id="pass-form" class="share-new" novalidate>
+            <label class="opt opt-full"><span>Mot de passe actuel</span>
+              <input name="current" type="password" autocomplete="current-password" required></label>
+            <label class="opt opt-full"><span>Nouveau mot de passe</span>
+              <input name="next" type="password" placeholder="10 caractères minimum" autocomplete="new-password" required></label>
+            <p class="form-error" role="alert" hidden></p>
+            <button class="btn btn-ghost" type="submit">Changer le mot de passe</button>
+          </form>
+        </div>
+
+        <div class="dlg-section">
+          <button class="link link-muted danger-link" id="btn-del-account-toggle" type="button">Supprimer mon compte</button>
+          <form id="del-account-form" class="share-new" novalidate hidden>
+            <p class="dialog-text">Supprime définitivement tous vos fichiers, textes et liens.</p>
+            <label class="opt opt-full"><span>Confirmez avec votre mot de passe</span>
+              <input name="password" type="password" autocomplete="current-password" required></label>
+            <p class="form-error" role="alert" hidden></p>
+            <button class="btn btn-ghost danger" type="submit">Supprimer définitivement</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="dlg-panel" id="panel-devices" role="tabpanel" aria-labelledby="account-tab-devices" data-panel="devices" hidden>
+        <button class="btn btn-primary btn-block" id="btn-pair" type="button" data-icon="qr"><span>Connecter un téléphone</span></button>
+        <div class="pair-panel" id="pair-panel" hidden>
+          <div class="qr qr-md" id="qr"></div>
+          <p class="dialog-meta" id="pair-meta"></p>
+          <div class="dialog-actions">
+            <button class="btn btn-ghost" id="btn-pair-copy" type="button" data-icon="copy"><span>Copier le lien</span></button>
+            <button class="btn btn-ghost" id="btn-pair-new" type="button" data-icon="retry" hidden><span>Nouveau code</span></button>
+          </div>
+        </div>
+        <ul id="devices" class="devices"></ul>
+      </section>
+
+      <section class="dlg-panel" id="panel-invites" role="tabpanel" aria-labelledby="account-tab-invites" data-panel="invites" hidden>
+        <button class="btn btn-primary btn-block" id="btn-invite" type="button" data-icon="userPlus"><span>Inviter quelqu'un</span></button>
+        <div class="invite-result" id="invite-result" hidden>
+          <p class="invite-code" id="invite-code"></p>
+          <div class="share-link"><input id="invite-url" readonly aria-label="Lien d'invitation"></div>
+          <div class="share-actions">
+            <button class="btn btn-primary" id="btn-invite-copy" type="button" data-icon="copy"><span>Copier l'invitation</span></button>
+            <button class="btn btn-ghost" id="btn-invite-share" type="button" data-icon="share" hidden><span>Partager…</span></button>
+          </div>
+        </div>
+        <ul id="invites" class="devices"></ul>
+      </section>
+
+      <section class="dlg-panel" id="panel-api" role="tabpanel" aria-labelledby="account-tab-api" data-panel="api" hidden>
+        <div class="dlg-sub-row">
+          <h3 class="dialog-sub">Jetons d'API</h3>
+          <a class="link link-muted" href="api-docs" target="_blank" rel="noopener">Documentation API ↗</a>
+        </div>
+        <button class="btn btn-primary btn-block" id="btn-token" type="button" data-icon="key"><span>Créer un jeton</span></button>
+        <div class="invite-result" id="token-result" hidden>
+          <div class="share-link"><input id="token-value" readonly aria-label="Jeton d'API"></div>
+          <div class="share-actions">
+            <button class="btn btn-primary" id="btn-token-copy" type="button" data-icon="copy"><span>Copier le jeton</span></button>
+            <button class="btn btn-ghost" id="btn-token-curl" type="button" data-icon="copy"><span>Copier un exemple</span></button>
+          </div>
+          <p class="dialog-meta">Affiché une seule fois.</p>
+        </div>
+        <ul id="tokens" class="devices"></ul>
+      </section>
+
+      <section class="dlg-panel" id="panel-admin" role="tabpanel" aria-labelledby="account-tab-admin" data-panel="admin" hidden>
+        <div class="admin-kpi-grid">
+          <div class="stat-card"><span class="stat-label">Utilisateurs</span><strong id="st-spaces">–</strong><small id="st-active">–</small></div>
+          <div class="stat-card"><span class="stat-label">Stockage hop</span><strong id="st-usage">–</strong><small id="st-free">–</small></div>
+          <div class="stat-card"><span class="stat-label">Éléments</span><strong id="st-items">–</strong><small id="st-devices">–</small></div>
+          <div class="stat-card"><span class="stat-label">Liens actifs</span><strong id="st-shares">–</strong><small id="st-downloads">–</small></div>
+          <div class="stat-card"><span class="stat-label">Boîtes de dépôt</span><strong id="st-drops">–</strong><small>actives</small></div>
+          <div class="stat-card"><span class="stat-label">Mails (24 h)</span><strong id="st-mails">–</strong><small id="st-uptime">–</small></div>
+        </div>
+        <div class="drops-head admin-users-head">
+          <h3 class="dialog-sub">Utilisateurs</h3>
+          <button class="btn btn-primary btn-sm" id="btn-admin-invite" type="button" data-icon="userPlus"><span>Inviter</span></button>
+        </div>
+        <ul id="admin-spaces" class="devices admin-list"></ul>
+      </section>
+
+      <section class="dlg-panel" id="panel-about" role="tabpanel" aria-labelledby="account-tab-about" data-panel="about" hidden>
+        <div class="about-card">
+          <img class="mark mark-lg" src="assets/icons/logo.svg?v=__V__" alt="" aria-hidden="true">
+          <h3 class="wordmark">hop</h3>
+          <p class="dialog-text">Notes, transferts rapides et boîtes de dépôt collaboratives entre vos appareils.</p>
+          <p class="dialog-meta"><span>Build</span> <code id="about-version">–</code> <span>·</span> <span>Licence MIT</span> <span>·</span> <span>Open Source</span></p>
+          <div class="about-links">
+            <a class="btn btn-ghost btn-sm" href="api-docs" target="_blank" rel="noopener">Documentation API ↗</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlg-text" class="dialog" autofocus tabindex="-1" aria-labelledby="dlg-text-title">
+  <header class="dialog-head"><h2 id="dlg-text-title">Texte à lecture limitée</h2>
+    <button class="icon-btn" type="button" data-close data-icon="close" aria-label="Fermer"></button></header>
+  <p class="dialog-text" id="reveal-note"></p>
+  <p class="reveal" id="reveal-text"></p>
+  <div class="dialog-actions"><button class="btn btn-primary" id="btn-reveal-copy" type="button" data-icon="copy"><span>Copier</span></button></div>
+</dialog>
+
+<dialog id="dlg-share" class="dialog dialog-wide" autofocus tabindex="-1" aria-labelledby="dlg-share-title">
+  <div class="share-banner" id="share-banner" role="status" hidden>
+    <span class="share-banner-ic" data-icon="check"></span>
+    <span id="share-banner-text">Lien créé</span>
+  </div>
+  <header class="dialog-head"><h2 id="dlg-share-title">Partager</h2>
+    <button class="icon-btn" type="button" data-close data-icon="close" aria-label="Fermer"></button></header>
+  <p class="dialog-text"><strong id="share-what"></strong></p>
+
+  <div class="share-result" id="share-result" hidden>
+    <p class="share-sent" id="share-sent" hidden></p>
+    <div class="share-link" data-link-only>
+      <input id="share-url" readonly aria-label="Lien de partage">
+      <button class="btn btn-primary" id="btn-share-copy" type="button" data-icon="copy"><span>Copier</span></button>
+      <button class="btn btn-ghost btn-square" id="btn-share-qr" type="button" data-icon="qr" title="Afficher le QR code" aria-label="Afficher le QR code" aria-expanded="false"></button>
+      <button class="btn btn-ghost btn-square" id="btn-share-native" type="button" data-icon="share" title="Partager…" aria-label="Partager…" hidden></button>
+    </div>
+    <div class="qr-card" id="share-qr-wrap" hidden>
+      <div class="qr qr-sm" id="share-qr"></div>
+      <div class="qr-actions">
+        <button class="btn btn-ghost btn-sm" id="btn-share-qr-copy" type="button" data-icon="copy"><span>Copier l'image</span></button>
+        <button class="btn btn-ghost btn-sm" id="btn-share-qr-dl" type="button" data-icon="download"><span>PNG</span></button>
+      </div>
+    </div>
+    <details class="share-history" id="share-history" data-link-only>
+      <summary class="share-history-sum">
+        <span class="dialog-meta share-info" id="share-info"></span>
+        <span class="share-history-toggle">Historique</span>
+      </summary>
+      <div class="share-history-body" id="share-history-body"></div>
+    </details>
+    <div class="share-pass-note" id="share-pass-note" hidden>
+      <div class="pass-line"><span>Mot de passe&nbsp;: <strong id="share-pass-value"></strong></span>
+        <button class="btn btn-ghost btn-sm" id="btn-share-pass-copy" type="button" data-icon="copy"><span>Copier</span></button></div>
+      <small>Affiché une seule fois.</small>
+    </div>
+  </div>
+
+  <div class="share-new" id="share-new">
+    <label class="opt opt-full" id="share-note-field" hidden><span>Nom du lot (facultatif)</span>
+      <input id="share-note" type="text" maxlength="160" placeholder="Ex. Photos vacances, Dossier client…"></label>
+    <label class="opt"><span>Validité</span>
+      <select id="share-ttl">
+        <option value="1h">1 heure</option>
+        <option value="1d">1 jour</option>
+        <option value="3d">3 jours</option>
+        <option value="7d">7 jours</option>
+        <option value="30d">30 jours</option>
+        <option value="never">Sans limite</option>
+      </select></label>
+    <label class="opt"><span>Téléchargements</span>
+      <select id="share-max">
+        <option value="0">Illimités</option>
+        <option value="1">Un seul</option>
+        <option value="3">3 au maximum</option>
+        <option value="10">10 au maximum</option>
+      </select></label>
+    <div class="opt opt-full">
+      <label for="share-pass">Mot de passe (facultatif)</label>
+      <div class="pass-row">
+        <input id="share-pass" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Aucun">
+        <button class="btn btn-primary btn-sm" id="btn-share-pass-apply" type="button" hidden>Appliquer</button>
+        <button class="btn btn-ghost" id="btn-share-gen" type="button" title="Générer un code à 6 chiffres">Générer</button>
+      </div>
+      <label class="opt-check" id="share-clear-pass-wrap" hidden><input type="checkbox" id="share-clear-pass"><span>Retirer le mot de passe actuel</span></label>
+    </div>
+    <label class="opt opt-full" id="share-to-field" hidden><span>Envoyer par mail (facultatif)</span>
+      <input id="share-to" type="text" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="adresse@exemple.fr, …"></label>
+    <div class="opt opt-full" id="share-notify-wrap" hidden>
+      <label class="opt-check"><input type="checkbox" id="share-notify-on"><span>M'avertir par mail au téléchargement</span></label>
+      <input id="share-notify" type="email" autocomplete="email" placeholder="votre@adresse.fr" hidden>
+    </div>
+    <p class="form-error" id="share-error" role="alert" hidden></p>
+    <button class="btn btn-primary" id="btn-share-create" type="button" data-icon="link"><span>Créer le lien</span></button>
+  </div>
+
+  <div class="share-footer" id="share-footer" hidden>
+    <span class="share-save-state" id="share-save-state">Modification en direct</span>
+    <button class="btn btn-ghost btn-sm danger" id="btn-share-delete" type="button" data-icon="trash"><span>Supprimer le lien</span></button>
+  </div>
+</dialog>
+
+<dialog id="dlg-edit" class="dialog dialog-wide" autofocus tabindex="-1" aria-labelledby="edit-title">
+  <header class="dialog-head"><h2 id="edit-title">Modifier</h2>
+    <button class="icon-btn" type="button" data-close data-icon="close" aria-label="Fermer"></button></header>
+  <form id="edit-form" class="form edit-form" novalidate>
+    <label class="field"><span id="edit-name-label">Nom</span>
+      <div class="edit-name-wrap">
+        <input id="edit-name" type="text" maxlength="200">
+        <span id="edit-ext" class="edit-ext" hidden aria-hidden="true"></span>
+      </div></label>
+    <label class="field" id="edit-text-field" hidden><span>Texte</span>
+      <textarea id="edit-text" rows="6"></textarea></label>
+    <p class="form-error" id="edit-error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>Annuler</button>
+      <button class="btn btn-primary" type="submit">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-approve" class="dialog" autofocus tabindex="-1" aria-labelledby="dlg-approve-title">
+  <header class="dialog-head"><h2 id="dlg-approve-title">Connecter un appareil</h2>
+    <button class="icon-btn" type="button" data-close data-icon="close" aria-label="Fermer"></button></header>
+  <p class="dialog-text">Autoriser cet appareil à accéder à votre espace <strong id="approve-space"></strong>&nbsp;?</p>
+  <div class="dialog-actions">
+    <button class="btn btn-ghost" type="button" data-close>Refuser</button>
+    <button class="btn btn-primary" id="btn-approve-ok" type="button">Autoriser</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-viewer" class="dialog dialog-viewer" autofocus tabindex="-1" aria-labelledby="viewer-name">
+  <header class="viewer-head">
+    <div class="viewer-title">
+      <strong id="viewer-name"></strong>
+      <span id="viewer-size"></span>
+    </div>
+    <div class="viewer-acts">
+      <button class="icon-btn" id="btn-viewer-share" type="button" data-icon="link" title="Partager" aria-label="Partager"></button>
+      <button class="icon-btn" id="btn-viewer-dl" type="button" data-icon="download" title="Télécharger" aria-label="Télécharger"></button>
+      <button class="icon-btn" type="button" data-close data-icon="close" title="Fermer" aria-label="Fermer"></button>
+    </div>
+  </header>
+  <div id="viewer-body" class="viewer-body"></div>
+  <div id="viewer-zoom" class="viewer-zoom" hidden>
+    <button type="button" id="btn-zoom-out" aria-label="Dézoomer">−</button>
+    <button type="button" id="btn-zoom-reset" title="Réinitialiser le zoom">100 %</button>
+    <button type="button" id="btn-zoom-in" aria-label="Zoomer">+</button>
+  </div>
+</dialog>
+
+<div id="downloads" class="downloads" aria-live="polite" popover="manual"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" popover="manual"></div>
+</body>
+</html>

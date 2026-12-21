@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<script src="assets/theme.js?v=__V__"></script>
+<meta name="robots" content="noindex, nofollow">
+<title>API · hop</title>
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/app.css?v=__V__">
+</head>
+<body>
+<svg class="page-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <filter id="ab-blur-lg" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="34"/></filter>
+    <filter id="ab-blur-md" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="22"/></filter>
+    <linearGradient id="ab-g1" x1="15%" y1="0%" x2="88%" y2="100%"><stop offset="0%" stop-color="#7DD3FC"/><stop offset="48%" stop-color="#A5B4FC"/><stop offset="100%" stop-color="#F0ABFC"/></linearGradient>
+    <linearGradient id="ab-g2" x1="25%" y1="0%" x2="95%" y2="95%"><stop offset="0%" stop-color="#FDE68A"/><stop offset="48%" stop-color="#FDBA74"/><stop offset="100%" stop-color="#F9A8D4"/></linearGradient>
+    <linearGradient id="ab-g3" x1="40%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FDBA74"/><stop offset="52%" stop-color="#F472B6"/><stop offset="100%" stop-color="#C4B5FD"/></linearGradient>
+  </defs>
+  <g class="ribbon r1" filter="url(#ab-blur-lg)"><path d="M 420 -120 C 660 120, 840 360, 1140 980 L 1380 980 C 1080 390, 920 120, 740 -120 Z" fill="url(#ab-g1)"/></g>
+  <g class="ribbon r2" filter="url(#ab-blur-md)"><path d="M 640 -120 C 900 110, 1080 370, 1280 980 L 1480 980 C 1270 340, 1110 80, 920 -120 Z" fill="url(#ab-g2)"/></g>
+  <g class="ribbon r3" filter="url(#ab-blur-md)"><path d="M 860 -120 C 1080 120, 1220 390, 1360 980 L 1520 980 C 1380 380, 1260 110, 1080 -120 Z" fill="url(#ab-g3)"/></g>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand docs-brand" href="./">
+      <img class="mark" src="assets/icons/logo.svg?v=__V__" alt="" aria-hidden="true">
+      <span class="wordmark">hop</span>
+      <span class="badge">API</span>
+    </a>
+    <a class="btn btn-ghost btn-sm" href="./">Retour à l'app</a>
+    <select class="lang-select" data-lang-select aria-label="Langue" title="Langue">
+      <option value="fr">FR</option>
+      <option value="en">EN</option>
+    </select>
+  </div>
+</header>
+
+<main class="content docs">
+  <header class="docs-hero">
+    <h1>Piloter hop par API</h1>
+    <p class="tagline">Déposez des fichiers, partagez des liens courts, créez des boîtes de dépôt et gérez vos notes depuis un script, un CI ou un terminal.</p>
+  </header>
+
+  <section class="docs-card">
+    <h2>Authentification</h2>
+    <p>Créez un jeton dans votre espace (<strong>menu espace › Avancé › API</strong>), puis envoyez-le dans l'en-tête <code>Authorization</code> :</p>
+    <div class="code-wrap">
+      <pre id="c-auth">Authorization: Bearer fc_votre_jeton</pre>
+      <button class="btn btn-ghost btn-sm code-copy" type="button" data-copy="c-auth">Copier</button>
+    </div>
+    <p class="docs-note">Un jeton ouvre tout le contenu de son espace (fichiers, textes, liens, lots, boîtes de dépôt) mais jamais les appareils, invitations, autres jetons ni l'administration.</p>
+  </section>
+
+  <section class="docs-card">
+    <h2>Envoyer un fichier en une commande</h2>
+    <p><code>PUT /api/files/{nom}</code> — corps brut (jusqu'à 4 Go, <code>Content-Length</code> requis).</p>
+    <div class="code-wrap">
+      <pre id="c-put">curl --fail-with-body -T rapport.pdf \
+  -H "Authorization: Bearer $HOP_TOKEN" \
+  "__PUBLIC_URL__/api/files/rapport.pdf?ttl=7d&amp;share=1"</pre>
+      <button class="btn btn-ghost btn-sm code-copy" type="button" data-copy="c-put">Copier</button>
+    </div>
+    <table class="docs-table">
+      <thead><tr><th>Paramètre</th><th>Valeurs</th><th>Effet</th></tr></thead>
+      <tbody>
+        <tr><td><code>ttl</code></td><td><code>1h</code>, <code>1d</code>…<code>365d</code>, <code>never</code></td><td>Durée de conservation (défaut <code>7d</code>)</td></tr>
+        <tr><td><code>maxReads</code></td><td><code>0</code>…<code>100</code></td><td>Lectures max depuis l'espace (<code>1</code> = usage unique)</td></tr>
+        <tr><td><code>share</code></td><td><code>1</code></td><td>Crée un lien public court et le renvoie dans <code>share.url</code></td></tr>
+        <tr><td><code>to</code></td><td><code>a@x.fr,b@y.fr</code></td><td>Envoie un lien individuel par mail (admin uniquement)</td></tr>
+        <tr><td><code>linkTtl</code> / <code>linkMax</code></td><td>idem</td><td>Validité et limite de téléchargements du lien créé</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="docs-card">
+    <h2>Textes &amp; éléments</h2>
+    <div class="code-wrap">
+      <pre id="c-text"># Ajouter un texte (avec titre facultatif)
+curl -X POST __PUBLIC_URL__/api/texts \
+  -H "Authorization: Bearer $HOP_TOKEN" -H "Content-Type: application/json" \
+  -d '{"name":"Déploiement","text":"v2.4 en prod","ttl":"7d"}'
+
+# Épingler, renommer ou modifier un élément
+curl -X PATCH __PUBLIC_URL__/api/items/{id} \
+  -H "Authorization: Bearer $HOP_TOKEN" -H "Content-Type: application/json" \
+  -d '{"pinned":true,"name":"note-importante.txt"}'</pre>
+      <button class="btn btn-ghost btn-sm code-copy" type="button" data-copy="c-text">Copier</button>
+    </div>
+    <table class="docs-table">
+      <thead><tr><th>Méthode &amp; route</th><th>Rôle</th></tr></thead>
+      <tbody>
+        <tr><td><code>GET /api/me</code></td><td>Espace, occupation, quota, tailles max</td></tr>
+        <tr><td><code>GET /api/items</code></td><td>Liste de tous les éléments (y compris <code>pinned</code> et dépôts reçus)</td></tr>
+        <tr><td><code>GET /api/items/{id}/raw</code></td><td>Télécharger un fichier (supporte <code>Range</code> et <code>?inline=1</code>)</td></tr>
+        <tr><td><code>POST /api/items/{id}/reveal</code></td><td>Lire un texte à lecture limitée</td></tr>
+        <tr><td><code>PATCH /api/items/{id}</code></td><td><code>{pinned?, name?, text?}</code> — épingler, renommer ou éditer</td></tr>
+        <tr><td><code>DELETE /api/items/{id}</code></td><td>Supprimer un élément</td></tr>
+        <tr><td><code>POST /api/items/delete</code></td><td><code>{ids:[…]}</code> — suppression multiple</td></tr>
+        <tr><td><code>GET /api/zip[?ids=a,b]</code></td><td>Archive <code>.zip</code> de tous les fichiers ou d'une sélection</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="docs-card">
+    <h2>Liens publics &amp; lots multi-fichiers</h2>
+    <div class="code-wrap">
+      <pre id="c-share"># Créer un lien court protégé par mot de passe (usage unique)
+curl -X POST __PUBLIC_URL__/api/items/{id}/shares \
+  -H "Authorization: Bearer $HOP_TOKEN" -H "Content-Type: application/json" \
+  -d '{"ttl":"3d","maxDownloads":1,"password":"mon-code","notifyEmail":"moi@exemple.fr"}'
+
+# Modifier les réglages d'un lien existant sans changer son URL
+curl -X PATCH __PUBLIC_URL__/api/shares/{token} \
+  -H "Authorization: Bearer $HOP_TOKEN" -H "Content-Type: application/json" \
+  -d '{"ttl":"7d","maxDownloads":0,"clearPassword":true}'
+
+# Partager plusieurs éléments en un seul lien (.zip)
+curl -X POST __PUBLIC_URL__/api/shares \
+  -H "Authorization: Bearer $HOP_TOKEN" -H "Content-Type: application/json" \
+  -d '{"itemIds":["id1","id2"],"ttl":"7d"}'</pre>
+      <button class="btn btn-ghost btn-sm code-copy" type="button" data-copy="c-share">Copier</button>
+    </div>
+    <table class="docs-table">
+      <thead><tr><th>Méthode &amp; route</th><th>Rôle</th></tr></thead>
+      <tbody>
+        <tr><td><code>GET /api/items/{id}/shares</code></td><td>Lister les liens actifs d'un élément</td></tr>
+        <tr><td><code>POST /api/items/{id}/shares</code></td><td>Créer un lien (ou envoyer par mail avec <code>emails:[…]</code>)</td></tr>
+        <tr><td><code>PATCH /api/shares/{token}</code></td><td>Modifier validité, limite, mot de passe ou accusé sans changer l'URL</td></tr>
+        <tr><td><code>GET /api/shares/{token}/qr</code></td><td>QR code SVG d'un lien existant</td></tr>
+        <tr><td><code>POST /api/shares</code> · <code>GET /api/shares</code></td><td>Créer / lister les liens de lots multi-fichiers</td></tr>
+        <tr><td><code>DELETE /api/shares/{token}</code></td><td>Révoquer un lien ou un lot</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="docs-card">
+    <h2>Boîtes de dépôt (<code>/d/</code>)</h2>
+    <p>Créez par script un lien public sur lequel un tiers peut déposer des fichiers directement dans votre espace.</p>
+    <div class="code-wrap">
+      <pre id="c-drop">curl -X POST __PUBLIC_URL__/api/drops \
+  -H "Authorization: Bearer $HOP_TOKEN" -H "Content-Type: application/json" \
+  -d '{"label":"Factures client","ttl":"7d","maxMB":200,"password":"optionnel"}'</pre>
+      <button class="btn btn-ghost btn-sm code-copy" type="button" data-copy="c-drop">Copier</button>
+    </div>
+    <table class="docs-table">
+      <thead><tr><th>Méthode &amp; route</th><th>Rôle</th></tr></thead>
+      <tbody>
+        <tr><td><code>POST /api/drops</code></td><td>Créer une boîte (renvoie <code>drop.url</code> et <code>svg</code>)</td></tr>
+        <tr><td><code>GET /api/drops</code></td><td>Lister les boîtes actives et leur occupation réelle</td></tr>
+        <tr><td><code>DELETE /api/drops/{token}</code></td><td>Fermer une boîte de dépôt</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="docs-card">
+    <h2>Envoi par morceaux (gros fichiers reprenables)</h2>
+    <table class="docs-table">
+      <thead><tr><th>Méthode &amp; route</th><th>Rôle</th></tr></thead>
+      <tbody>
+        <tr><td><code>POST /api/uploads</code></td><td><code>{name, size, mime, ttl, maxReads}</code> → <code>{id, chunkSize, chunks}</code></td></tr>
+        <tr><td><code>GET /api/uploads/{id}</code></td><td>Morceaux déjà reçus (reprise)</td></tr>
+        <tr><td><code>PUT /api/uploads/{id}/{idx}</code></td><td>Envoyer le morceau <code>idx</code> (corps brut, 8 Mo max)</td></tr>
+        <tr><td><code>POST /api/uploads/{id}/complete</code></td><td>Finaliser l'envoi</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+<script type="module" src="assets/share.js?v=__V__"></script>
+</body>
+</html>
