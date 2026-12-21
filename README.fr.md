@@ -150,7 +150,7 @@ Voir [SECURITY.md](SECURITY.md) pour le modèle de menace complet et le signalem
 - [docs/API.md](docs/API.md) — référence de l’API REST
 - [SECURITY.md](SECURITY.md) — politique de sécurité et modèle de menace
 - [CONTRIBUTING.md](CONTRIBUTING.md) — build, tests, conventions, migrations
-- [CLAUDE.md](CLAUDE.md) — consignes de développement et invariants
+- [AGENTS.md](AGENTS.md) — architecture, commandes et invariants (pour contributeurs et agents IA)
 
 ## Soutien
 

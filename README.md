@@ -154,7 +154,7 @@ See [SECURITY.md](SECURITY.md) for the full threat model and vulnerability repor
 - [docs/API.md](docs/API.md) — REST API reference
 - [SECURITY.md](SECURITY.md) — security policy and threat model
 - [CONTRIBUTING.md](CONTRIBUTING.md) — build, tests, code conventions, migrations
-- [CLAUDE.md](CLAUDE.md) — developer guidelines and invariants (French)
+- [AGENTS.md](AGENTS.md) — architecture, commands, and invariants for contributors & AI coding agents
 
 ## Support
 

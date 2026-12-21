@@ -4,7 +4,7 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/hop .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/hop ./cmd/hop
 
 FROM alpine:3.22
 # Fixed non-root uid so host ./data volume permissions stay predictable across upgrades.

@@ -15,14 +15,14 @@ le binaire Go via `go:embed web`.
 ## Builder et lancer en local
 
 ```bash
-go build ./...                       # compile le binaire (statique : CGO_ENABLED=0)
+go build ./cmd/hop                  # compile le binaire (statique : CGO_ENABLED=0)
 
 # Lancer une instance locale de développement (http://127.0.0.1:3008/) :
 HOP_DATA_DIR=./data \
 HOP_INVITE_CODE=invitation-locale \
 HOP_COOKIE_SECURE=false \
 HOP_TRUST_PROXY=false \
-  go run .
+  go run ./cmd/hop
 ```
 
 Au premier démarrage avec une base vide et sans `HOP_ADMINS`/`HOP_INVITE_CODE`, le premier
@@ -69,7 +69,7 @@ toute nouvelle chaîne visible doit être une clé exacte du dictionnaire de
   insérer `\u00a0`).
 - Accessibilité : `aria-labelledby` sur les dialogues, onglets ARIA navigables
   (flèches/Home/End), cibles tactiles ≥ 44 px, contrastes ≥ 4,5:1 dans les deux thèmes.
-- Lisez [CLAUDE.md](CLAUDE.md) (invariants à ne pas casser) et
+- Lisez [AGENTS.md](AGENTS.md) (invariants à ne pas casser) et
   [docs/SPEC.md](docs/SPEC.md) (décisions et leur pourquoi) avant de modifier le serveur.
 
 ## Ne jamais committer de secrets

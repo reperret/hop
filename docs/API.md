@@ -2,7 +2,7 @@
 
 API REST de hop (Go + SQLite). Documentation interactive avec exemples copiables sur
 **`/api-docs`** de votre instance. La présente page est la référence écrite ; en cas de
-doute, le code (`*.go`) fait foi.
+doute, le code (`internal/hop/*.go`) fait foi.
 
 - **Base URL** : `https://hop.example.com` (votre `HOP_PUBLIC_URL`).
 - **Erreurs** : toujours JSON, `{"error": "<code_machine>", "message": "<texte affichable>"}`.
